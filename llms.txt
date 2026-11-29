@@ -1,0 +1,60 @@
+Windows8_UIKIT (a789a789/Windows8_UIKIT)
+​Pure native, zero-dependency Windows 8 & 8.1 Modern (Metro) UI Kit and Power View BI Dashboard library with 100% inline vector SVG icons.
+​CDN & Installation
+​CSS: https://cdn.jsdelivr.net/gh/a789a789/Windows8_UIKIT@main/win8-ui.css
+​JS: https://cdn.jsdelivr.net/gh/a789a789/Windows8_UIKIT@main/win8-ui.js (use defer)
+​Live Demo: https://a789a789.github.io/Windows8_UIKIT/
+​Repository: https://github.com/a789a789/Windows8_UIKIT
+​License: Apache-2.0
+​Strict Metro Design Rules for AI Code Generation
+​Zero Border Radius: Never apply border-radius to cards, buttons, tiles, inputs, or charts (except circular AppBar/transport buttons border-radius: 50%).
+​Flat & Crisp: Never use box-shadows, 3D gradients, or glossy effects on UI controls or BI charts. Use solid high-contrast Metro colors.
+​Typography: Use Segoe UI Light (font-weight: 200 or 300) for large KPI numbers (.w8-bi-kpi-val, .w8-h1, .w8-h2) and 400 for body/labels.
+​Vector SVG Icons Only: Never use Unicode symbols or Emojis (•••, ⊞, ⚙, 🔍) for UI icons. Always use <i data-ico="ICON_NAME"></i> and let win8-ui.js hydrate the 1em inline SVG.
+​Design Tokens (CSS Variables)
+​--w8-accent: #2d89ef (Theme accent color)
+​--w8-bg: #f3f3f3 (Light) / #141414 (Dark via html[data-theme="dark"])
+​--w8-surface: #ffffff (Light) / #1f1f1f (Dark)
+​--w8-fg: #111111 (Light) / #ffffff (Dark)
+​--w8-mute: #666666 (Light) / #a6a6a6 (Dark)
+​--w8-line: #d2d2d2 (Light) / #3e3e3e (Dark)
+​--w8-fill: #eaeaea (Light) / #2a2a2a (Dark)
+​Metro Official Color Utility Classes
+​.w8-blue (#2d89ef), .w8-green (#00a300), .w8-orange (#da532c), .w8-red (#b91d47), .w8-purple (#7e3878), .w8-teal (#00aba9), .w8-magenta (#ff0097), .w8-lime (#99b433)
+​Available data-ico SVG Keys
+​win, more, menu, search, close, back, next, home, user, mail, music, sun, star, settings, plus, edit, check, box, pin, cloud, lock, play, pause, prev, nextTrack, refresh, shuffle, vol, mute, phone, chat, map, camera, globe, doc, folder, store, desktop, cal, game, share, device, wifi, battery, bell, shield, download, cc, expand, chart
+​Core Component Class Reference
+​1. Power View BI Components
+​.w8-bi-dash[data-region="all"]: Root BI container
+​.w8-bi-slicer: Filter button group (<button class="on" data-r="all">)
+​.w8-bi-kpis > .w8-bi-kpi: Hero KPI card with <small>, .w8-bi-kpi-val, .w8-bi-delta (.down for negative), and <svg class="w8-spark" viewBox="0 0 76 24"><polyline points="..."/></svg>
+​.w8-donut-wrap > .w8-donut-box (SVG <circle class="w8-donut-seg" data-seg="0">) + .w8-bi-legend (.w8-bi-leg-item[data-seg="0"])
+​.w8-col-chart > .w8-col-grp > .w8-col-bars > .w8-col-bar + .w8-col-bar.sec
+​.w8-stack-list > .w8-stack-row > .w8-stack-hd + .w8-stack-bar (<i style="width:52%;background:#2d89ef"></i>)
+​.w8-bullet-list > .w8-bullet-hd + .w8-bullet > .w8-bullet-val + .w8-bullet-target
+​2. Start Screen Tiles & Live Tiles
+​.w8-tiles > .w8-tile + size (.w8-sm, .w8-md, .w8-wide, .w8-lg) + color class. Supports onclick="Win8UI.launchTile(this)".
+​.w8-tile.w8-live: Contains two <div> children that alternate vertically via CSS keyframes.
+​3. Layout & System Edge Bars
+​.w8-navbar: Top horizontal navigation bar (<button class="on"><i data-ico="..."></i><span>Label</span></button>)
+​.w8-appbar: Bottom command bar with .w8-appbar-grp and circular icon buttons
+​.w8-cmdbar: Compact bottom command bar with .w8-cmdbar-more (<span data-ico="more"></span>)
+​.w8-switcher: Left vertical recent apps switcher (.w8-sw-item)
+​.w8-charms: Right edge 5-button system charms bar
+​.w8-pivot: Large light-weight tab headers (<input type="radio"> + <label> + .w8-pivot-panel)
+​.w8-win > .w8-titlebar + .w8-split (.w8-split-pane + .w8-split-bar + .w8-split-main)
+​4. Forms, Sliders, Data & System
+​Buttons & Inputs: .w8-btn, .w8-btn.w8-primary, .w8-input, .w8-picker, .w8-search, .w8-check, .w8-check.w8-radio, .w8-toggle
+​Sliders: .w8-range, .w8-range.w8-fill (with style="--v:60%"), .w81-vol-box
+​Calendar & Lists: .w8-cal (initialized via Win8UI.renderCal(el)), .w8-list, .w8-people > .w8-person, .w8-table, .w8-tag, .w8-bar, .w8-ring, .w8-dots
+​System: .w8-taskbar, .w8-filepicker, .w8-net, .w8-uac, .w8-toast, .w8-store-app
+​JavaScript Global API (window.Win8UI)
+​Win8UI.setAccent(hex)
+​Win8UI.setTheme('dark' | 'light')
+​Win8UI.pushToast(title, msg, colorClass?)
+​Win8UI.hydrateIcons(rootElement?)
+​Win8UI.ico(iconName) -> returns SVG string
+​Win8UI.biUpdate(dashEl, regionKey) -> updates KPIs, donut segments, and bars from BI_DATA[regionKey]
+​Win8UI.biHighlight(donutWrapEl, segIndex)
+​Win8UI.biColHighlight(colGrpEl)
+​Win8UI.renderCal(calEl)
