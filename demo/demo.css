@@ -1,0 +1,160 @@
+/* Windows8_UIKIT 展示頁專用樣式（原單檔展示頁第二段 <style>，內容不變） */
+/* ==========================================================================
+   全站重新設計：Windows 8.1 Modern Start Screen & Desktop Taskbar Shell
+   ========================================================================== */
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --w8-bg:#141414;--w8-surface:#1f1f1f;--w8-fg:#fff;--w8-mute:#a6a6a6;--w8-line:#3e3e3e;--w8-fill:#2a2a2a;
+  }
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:128px;scroll-behavior:smooth}
+body{margin:0;padding-bottom:64px;background:var(--w8-bg);color:var(--w8-fg);font:15px/1.5 var(--w8-font)}
+
+/* 1. 固定頂部 Windows 8.1 系統指令列 + 分類 NavBar */
+.shell-top{
+  position:sticky;top:0;z-index:35;
+  background:#141414;color:#fff;
+  border-bottom:2px solid var(--w8-accent);
+}
+.shell-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px clamp(16px,4vw,48px);
+}
+.shell-brand{display:flex;align-items:center;gap:12px}
+.shell-brand-badge{width:34px;height:34px;background:var(--w8-accent);color:#fff;display:grid;place-items:center;font-size:18px}
+.shell-brand h1{font:300 20px/1.1 var(--w8-font);margin:0;letter-spacing:.01em}
+.shell-brand small{display:block;font-size:11px;color:#9e9e9e}
+
+.shell-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.shell-tools .w8-btn{min-width:auto;padding:5px 11px;font-size:13px;background:#262626;border-color:#444;color:#fff}
+.shell-tools .w8-btn:hover{border-color:#fff;background:#333}
+.shell-tools .w8-btn.w8-primary{background:var(--w8-accent);border-color:var(--w8-accent)}
+.shell-sw{display:flex;gap:3px;padding:3px;background:#222;border:1px solid #3a3a3a}
+.shell-sw button{width:20px;height:20px;padding:0;border:2px solid transparent;cursor:pointer}
+.shell-sw button.on{border-color:#fff;transform:scale(1.1)}
+.shell-search{display:flex;border:1px solid #4a4a4a;background:#222;height:32px;width:200px}
+.shell-search:focus-within{border-color:var(--w8-accent)}
+.shell-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#fff;padding:0 10px;font:13px var(--w8-font)}
+.shell-search button{width:32px;border:0;background:var(--w8-accent);color:#fff;cursor:pointer;display:grid;place-items:center}
+
+/* Win8.1 頂部導覽菜單列 */
+.cat-nav{
+  padding:8px clamp(16px,4vw,48px) 10px;
+  background:#1b1b1b;border-bottom:0;gap:8px;
+}
+.cat-nav button{
+  flex:0 0 156px;height:66px;padding:8px 10px;
+  border:2px solid rgba(255,255,255,.14);background:#262626;
+}
+.cat-nav button span{
+  white-space:normal;line-height:1.25;font-size:12px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+
+/* 2. Windows 8.1 Start Screen 磁貼啟動中樞橫幅（Hero Launcher） */
+.w8-start-hero{
+  background:linear-gradient(125deg,#0d254c 0%,#143f7a 52%,#0c5e63 100%);
+  color:#fff;
+  padding:28px clamp(16px,4vw,48px) 32px;
+  border-bottom:1px solid var(--w8-line);
+}
+.hero-inner{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.5fr);gap:28px;align-items:center}
+@media(max-width:920px){.hero-inner{grid-template-columns:1fr}}
+.hero-copy h2{font:200 clamp(32px,4.5vw,52px)/1.08 var(--w8-font);margin:0 0 10px;letter-spacing:-.01em}
+.hero-copy p{margin:0 0 16px;color:rgba(255,255,255,.84);font-size:14px;max-width:50ch}
+.hero-stats{display:flex;flex-wrap:wrap;gap:16px}
+.hero-stat{padding:8px 14px;background:rgba(0,0,0,.28);border-left:3px solid var(--w8-accent)}
+.hero-stat b{display:block;font:200 26px/1 var(--w8-font)}
+.hero-stat span{font-size:11px;opacity:.8;letter-spacing:.03em}
+
+/* 開始畫面動態磚導覽陣列 */
+.hero-tiles{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:74px;gap:8px}
+@media(max-width:560px){.hero-tiles{grid-template-columns:repeat(2,1fr)}}
+.hero-tile{
+  position:relative;padding:12px;background:var(--w8-accent);color:#fff;
+  display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;
+  border:0;text-align:left;font:inherit;
+  transition:transform .16s cubic-bezier(.1,.9,.2,1),outline .1s;
+}
+.hero-tile:hover{outline:3px solid rgba(255,255,255,.65);outline-offset:-3px;transform:translateY(-2px)}
+.hero-tile:active{transform:scale(.97)}
+.hero-tile.wide{grid-column:span 2}
+.hero-tile-top{display:flex;justify-content:space-between;align-items:center;width:100%}
+.hero-tile-top i{font-style:normal;font-size:22px;display:inline-flex}
+.hero-tile-top small{font-size:11px;opacity:.85;font-weight:600}
+.hero-tile b{font-weight:400;font-size:13px;line-height:1.2}
+
+/* 3. 主內容區與現代卡片網格 */
+main{max-width:1440px;margin:0 auto;padding:12px clamp(16px,4vw,48px) 36px}
+.sec-hd{
+  font:200 32px/1.15 var(--w8-font);margin:40px 0 16px;padding:10px 0 10px 14px;
+  border-left:5px solid var(--w8-accent);border-bottom:1px solid var(--w8-line);
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;
+}
+.sec-hd small{font:400 13px var(--w8-font);color:var(--w8-mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,410px),1fr));gap:18px;align-items:start}
+.grid.is-collapsed{display:none!important}
+
+.card{
+  background:var(--w8-surface);
+  border:1px solid var(--w8-line);
+  border-top:3px solid var(--w8-accent);
+  padding:20px;display:flex;flex-direction:column;gap:14px;
+  opacity:0;transform:translateY(16px);
+  transition:opacity .38s cubic-bezier(.1,.9,.2,1),transform .38s cubic-bezier(.1,.9,.2,1),border-color .18s;
+}
+.card.in{opacity:1;transform:none}
+.card:hover{border-color:var(--w8-accent)}
+.card.wide{grid-column:1/-1}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--w8-line);padding-bottom:8px}
+.hd h3{font:400 18px/1.25 var(--w8-font);margin:0}
+code{font:12px Consolas,monospace;color:var(--w8-accent);background:var(--w8-fill);padding:2px 6px}
+.demo{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid var(--w8-line)}
+.act .w8-btn{min-width:auto;padding:4px 10px;font-size:13px}
+details{width:100%}
+summary{cursor:pointer;color:var(--w8-mute);font-size:13px;user-select:none}
+summary:hover{color:var(--w8-accent)}
+pre{margin:8px 0 0;padding:12px;background:#111;color:#e6e6e6;overflow-x:auto;font:12px/1.45 Consolas,monospace;max-height:260px}
+
+/* FreeCodePen 三分頁匯出對話框樣式 */
+.fcp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+@media(max-width:860px){.fcp-grid{grid-template-columns:1fr}}
+.fcp-col{display:flex;flex-direction:column;gap:8px;background:var(--w8-surface);border:1px solid var(--w8-line);padding:12px}
+.fcp-col-hd{display:flex;justify-content:space-between;align-items:center}
+.fcp-col-hd b{font:600 14px var(--w8-font);color:var(--w8-accent)}
+.fcp-col textarea{width:100%;height:240px;box-sizing:border-box;background:#111;color:#e6e6e6;border:1px solid #333;padding:10px;font:12px/1.4 Consolas,monospace;resize:vertical}
+
+/* 4. 固定底部 Windows 8.1 桌面工作列（Persistent Taskbar） */
+.global-taskbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:45;
+  height:42px;background:#0d0d0d;color:#fff;
+  border-top:1px solid #2c2c2c;
+  display:flex;align-items:center;justify-content:space-between;
+  user-select:none;
+}
+.gtb-left{display:flex;align-items:center;height:100%;overflow-x:auto}
+.gtb-start{
+  width:48px;height:100%;border:0;background:transparent;color:#fff;
+  font-size:18px;cursor:pointer;display:grid;place-items:center;flex-shrink:0;
+}
+.gtb-start:hover{background:var(--w8-accent)}
+.gtb-pin{
+  height:100%;padding:0 14px;border:0;background:transparent;color:#e0e0e0;
+  font:13px var(--w8-font);cursor:pointer;display:inline-flex;align-items:center;gap:7px;
+  position:relative;white-space:nowrap;
+}
+.gtb-pin:hover{background:rgba(255,255,255,.12);color:#fff}
+.gtb-pin.active{background:rgba(255,255,255,.16);color:#fff}
+.gtb-pin.active::after{content:"";position:absolute;bottom:0;left:4px;right:4px;height:3px;background:var(--w8-accent)}
+.gtb-tray{display:flex;align-items:center;gap:12px;padding:0 14px;height:100%;font-size:13px;flex-shrink:0}
+.gtb-tray-btn{background:none;border:0;color:#fff;cursor:pointer;padding:4px 6px;display:inline-flex;align-items:center;gap:6px}
+.gtb-tray-btn:hover{background:rgba(255,255,255,.15)}
+.gtb-clock{text-align:right;line-height:1.15;cursor:pointer;padding:2px 6px}
+.gtb-clock:hover{background:rgba(255,255,255,.15)}
+.gtb-peek{width:8px;height:100%;border-left:1px solid #3a3a3a;cursor:pointer}
+.gtb-peek:hover{background:rgba(255,255,255,.2)}
+
+#t{position:fixed;bottom:56px;left:50%;transform:translateX(-50%);padding:8px 18px;background:var(--w8-fg);color:var(--w8-surface);opacity:0;pointer-events:none;transition:opacity .15s;z-index:70}
+#t.on{opacity:1}

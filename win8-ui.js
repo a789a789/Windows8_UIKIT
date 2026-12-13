@@ -1,4 +1,9 @@
 /* ==========================================================================
+   Windows 8 & 8.1 Modern UI Kit — win8-ui.js（互動引擎與向量圖示 SDK）
+   重寫整理版：API 與行為與原版相同（window.Win8UI、data-ico 圖示、
+   Toast、磁貼啟動、BI 聯動、行事曆）；匯出功能改 fetch 讀外部檔案。
+   ========================================================================== */
+/* ==========================================================================
    Windows 8 & 8.1 Modern UI Kit — 獨立互動引擎與向量圖示 SDK (win8-ui.js)
    ========================================================================== */
 const SVG_ICONS = {
@@ -60,61 +65,64 @@ function hydrateIcons(root=document){
   });
 }
 
-/* 獨立 SDK 雙檔打包下載（win8-ui.css + win8-ui.js） */
-function downloadTextFile(filename, content){
-  const blob = new Blob([content], {type:'text/plain;charset=utf-8'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = filename;
-  document.body.append(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url), 1000);
-}
-function exportSdkFiles(){
-  const cssCode = document.getElementById('w8css').textContent.trim();
-  const runtimeHelpers = `
-/* 自動初始化（供外部網頁引入 win8-ui.js 後自動運作） */
-window.Win8UI = {
-  ico, hydrateIcons, pushToast, launchTile, closeSplash,
-  biUpdate, biHighlight, biColHighlight, renderCal, calNav, calAdd,
-  setAccent(hex){ document.documentElement.style.setProperty('--w8-accent', hex); },
-  setTheme(mode){ document.documentElement.dataset.theme = mode; }
-};
-document.addEventListener('DOMContentLoaded', () => {
-  hydrateIcons(document);
-  document.querySelectorAll('.w8-cal').forEach(renderCal);
-  if (!document.getElementById('toastStack')) {
-    const s = document.createElement('div');
-    s.id = 'toastStack'; s.className = 'w8-toast-stack';
-    document.body.append(s);
+/* 獨立 SDK 雙檔打包下載（win8-ui.css + win8-ui.js）
+   重寫版：展示頁改引用外部檔案，匯出時以 fetch 讀取同目錄的
+   win8-ui.css / win8-ui.js 原始碼；若頁面仍內嵌 #w8css/#w8sdk/#w8runtime
+   （舊單檔版），則退回讀取內嵌內容，行為與原版相同。 */
+const _sdkSourceCache = {};
+async function readSdkSource(filename, embeddedIds){
+  if(_sdkSourceCache[filename]) return _sdkSourceCache[filename];
+  const embedded = embeddedIds
+    .map(id => document.getElementById(id)?.textContent.trim())
+    .filter(Boolean);
+  if(embedded.length === embeddedIds.length){
+    return (_sdkSourceCache[filename] = embedded.join('\n\n'));
   }
-});
-`;
-  const jsCode = [
-    document.getElementById('w8sdk').textContent.trim(),
-    document.getElementById('w8runtime').textContent.trim(),
-    runtimeHelpers.trim()
-  ].join('\n\n');
-  downloadTextFile('win8-ui.css', cssCode);
-  setTimeout(()=>downloadTextFile('win8-ui.js', jsCode), 250);
-  pushToast('SDK 套件已匯出', '已下載 win8-ui.css 與 win8-ui.js，其他網頁引入即可直接使用！', 'w8-green');
+  const res = await fetch(filename);
+  if(!res.ok) throw new Error(filename + ' HTTP ' + res.status);
+  return (_sdkSourceCache[filename] = (await res.text()).trim());
+}
+async function exportSdkFiles(){
+  try{
+    const [cssCode, jsCode] = await Promise.all([
+      readSdkSource('win8-ui.css', ['w8css']),
+      readSdkSource('win8-ui.js', ['w8sdk', 'w8runtime'])
+    ]);
+    downloadTextFile('win8-ui.css', cssCode);
+    setTimeout(()=>downloadTextFile('win8-ui.js', jsCode), 250);
+    pushToast('SDK 套件已匯出', '已下載 win8-ui.css 與 win8-ui.js，其他網頁引入即可直接使用！', 'w8-green');
+  }catch(err){
+    pushToast('SDK 匯出失敗', '無法讀取 win8-ui.css / win8-ui.js，請確認以 http(s) 開啟本頁。', 'w8-red');
+  }
 }
 
-/* FreeCodePen / CodePen 三分頁程式碼分割匯出 */
-function openFreeCodePenModal(){
-  const styles = [...document.querySelectorAll('style')].map(s=>s.textContent.trim()).join('\n\n');
+/* FreeCodePen / CodePen 三分頁程式碼分割匯出
+   重寫版：CSS/JS 改以 fetch 讀取外部檔案（win8-ui + demo），
+   內嵌舊版則退回讀取 <style>/<script> 內容。 */
+async function openFreeCodePenModal(){
   const clone = document.body.cloneNode(true);
   clone.querySelectorAll('script').forEach(s=>s.remove());
   const fcpModal = clone.querySelector('#fcpDialog');
   if(fcpModal) fcpModal.remove();
   const htmlCode = clone.innerHTML.trim();
-  const jsCode = [...document.querySelectorAll('script')].map(s=>s.textContent.trim()).join('\n\n');
+
+  let styles, jsCode;
+  const embeddedStyles = [...document.querySelectorAll('style')].map(s=>s.textContent.trim()).filter(Boolean);
+  const embeddedScripts = [...document.querySelectorAll('script:not([src])')].map(s=>s.textContent.trim()).filter(Boolean);
+  if(embeddedStyles.length && embeddedScripts.length){
+    styles = embeddedStyles.join('\n\n');
+    jsCode = embeddedScripts.join('\n\n');
+  }else{
+    const read = async f => { const r = await fetch(f); return r.ok ? (await r.text()).trim() : ''; };
+    styles = (await Promise.all(['win8-ui.css','demo/demo.css'].map(read))).filter(Boolean).join('\n\n');
+    jsCode = (await Promise.all(['win8-ui.js','demo/sections.js','demo/app.js'].map(read))).filter(Boolean).join('\n\n');
+  }
 
   document.getElementById('fcpHtml').value = htmlCode;
   document.getElementById('fcpCss').value = styles;
   document.getElementById('fcpJs').value = jsCode;
   document.getElementById('fcpDialog').showModal();
 }
-
 /* 右上角系統 Toast 通知佇列推送 */
 function pushToast(title,msg,cls=''){
  const stack=document.getElementById('toastStack');if(!stack)return;
